@@ -1,0 +1,142 @@
+{
+  "name": "oficio",
+  "owner": {
+    "name": "Parham Alvani",
+    "email": "parham.alvani@gmail.com"
+  },
+  "description": "Parham Alvani's public Claude Code plugins: rules for Go, Android and desktop apps, git worktrees, the TypeScript 7 language server, and skills for changelogs, explanations and tests.",
+  "plugins": [
+    {
+      "name": "go-projects",
+      "source": "./plugins/go-projects",
+      "description": "Parham's rules for Go code and repositories: golang-standards/project-layout, the latest Go release and its features, types and generics instead of any, golangci-lint with nearly every linter on, urfave/cli v3 and koanf v2.",
+      "category": "developer-tools",
+      "keywords": [
+        "go",
+        "golang",
+        "cli",
+        "urfave-cli",
+        "koanf",
+        "project-layout",
+        "config",
+        "scaffolding"
+      ],
+      "license": "MIT",
+      "author": {
+        "name": "Parham Alvani",
+        "email": "parham.alvani@gmail.com"
+      },
+      "homepage": "https://github.com/1995parham/oficio",
+      "repository": "https://github.com/1995parham/oficio"
+    },
+    {
+      "name": "git-worktree",
+      "source": "./plugins/git-worktree",
+      "description": "Isolate concurrent, unrelated changes in one repository into separate git worktrees instead of stashing, stacking, or branch-hopping on a single checkout.",
+      "category": "developer-tools",
+      "keywords": [
+        "git",
+        "worktree",
+        "branch",
+        "parallel",
+        "isolation",
+        "stash",
+        "workflow"
+      ],
+      "license": "MIT",
+      "author": {
+        "name": "Parham Alvani",
+        "email": "parham.alvani@gmail.com"
+      },
+      "homepage": "https://github.com/1995parham/oficio",
+      "repository": "https://github.com/1995parham/oficio"
+    },
+    {
+      "name": "taller",
+      "source": "./plugins/taller",
+      "description": "Taller (Spanish for workshop): what building Daftar for macOS (SwiftUI, AppKit, TextKit 2) and Linux (Rust, GTK 4, libadwaita, WebKitGTK) taught, for new desktop apps: a pure core and shared specs, the editor, data safety, performance and how to measure it, testing, packaging and releases.",
+      "category": "developer-tools",
+      "keywords": [
+        "macos",
+        "linux",
+        "swiftui",
+        "appkit",
+        "textkit",
+        "gtk4",
+        "libadwaita",
+        "webkitgtk",
+        "rust",
+        "desktop-app"
+      ],
+      "license": "MIT",
+      "author": {
+        "name": "Parham Alvani",
+        "email": "parham.alvani@gmail.com"
+      },
+      "homepage": "https://github.com/1995parham/oficio",
+      "repository": "https://github.com/1995parham/oficio"
+    },
+    {
+      "name": "android",
+      "source": "./plugins/android",
+      "description": "Parham's rules for Android apps (pasaporte-android, daftar-android and any new one): Jetpack Compose with Material 3, AGP 9 built-in Kotlin, build-logic convention plugins, JDK 17, warnings as errors, JVM-first tests with Robolectric, CI on GitHub Actions, and how to migrate a Compose release that deprecates an API.",
+      "category": "developer-tools",
+      "keywords": [
+        "android",
+        "kotlin",
+        "jetpack-compose",
+        "material3",
+        "gradle",
+        "agp",
+        "ktlint",
+        "robolectric"
+      ],
+      "license": "MIT",
+      "author": {
+        "name": "Parham Alvani",
+        "email": "parham.alvani@gmail.com"
+      },
+      "homepage": "https://github.com/1995parham/oficio",
+      "repository": "https://github.com/1995parham/oficio"
+    },
+    {
+      "name": "typescript-native-lsp",
+      "source": "./plugins/typescript-native-lsp",
+      "description": "TypeScript and JavaScript code intelligence from the language server built into TypeScript 7 (tsc --lsp, the native Go port), in place of typescript-language-server, which needs the tsserver.js that TypeScript 7 no longer ships.",
+      "category": "developer-tools",
+      "keywords": [
+        "typescript",
+        "javascript",
+        "lsp",
+        "tsgo"
+      ],
+      "license": "MIT",
+      "author": {
+        "name": "Parham Alvani",
+        "email": "parham.alvani@gmail.com"
+      },
+      "homepage": "https://github.com/1995parham/oficio",
+      "repository": "https://github.com/1995parham/oficio"
+    },
+    {
+      "name": "oficio",
+      "source": "./plugins/oficio",
+      "description": "Generic skills for any repository: write a changelog from the commits, explain how a part of a codebase works, and write tests in the style of the project.",
+      "category": "developer-tools",
+      "keywords": [
+        "changelog",
+        "release-notes",
+        "explain",
+        "code-walkthrough",
+        "testing"
+      ],
+      "license": "MIT",
+      "author": {
+        "name": "Parham Alvani",
+        "email": "parham.alvani@gmail.com"
+      },
+      "homepage": "https://github.com/1995parham/oficio",
+      "repository": "https://github.com/1995parham/oficio"
+    }
+  ]
+}

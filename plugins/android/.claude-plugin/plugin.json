@@ -1,0 +1,21 @@
+{
+  "name": "android",
+  "description": "Parham's rules for Android apps (pasaporte-android, daftar-android and any new one): Jetpack Compose with Material 3, AGP 9 built-in Kotlin, build-logic convention plugins, JDK 17, warnings as errors, JVM-first tests with Robolectric, CI on GitHub Actions, and how to migrate a Compose release that deprecates an API.",
+  "author": {
+    "name": "Parham Alvani",
+    "email": "parham.alvani@gmail.com"
+  },
+  "homepage": "https://github.com/1995parham/oficio",
+  "repository": "https://github.com/1995parham/oficio",
+  "license": "MIT",
+  "keywords": [
+    "android",
+    "kotlin",
+    "jetpack-compose",
+    "material3",
+    "gradle",
+    "agp",
+    "ktlint",
+    "robolectric"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "taller",
+  "description": "Taller (Spanish for workshop): what building Daftar for macOS (SwiftUI, AppKit, TextKit 2) and Linux (Rust, GTK 4, libadwaita, WebKitGTK) taught, for new desktop apps: a pure core and shared specs, the editor, data safety, performance and how to measure it, testing, packaging and releases.",
+  "author": {
+    "name": "Parham Alvani",
+    "email": "parham.alvani@gmail.com"
+  },
+  "homepage": "https://github.com/1995parham/oficio",
+  "repository": "https://github.com/1995parham/oficio",
+  "license": "MIT",
+  "keywords": [
+    "macos",
+    "linux",
+    "swiftui",
+    "appkit",
+    "textkit",
+    "gtk4",
+    "libadwaita",
+    "webkitgtk",
+    "rust",
+    "desktop-app"
+  ]
+}

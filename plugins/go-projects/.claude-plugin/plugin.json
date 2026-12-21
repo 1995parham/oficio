@@ -1,0 +1,21 @@
+{
+  "name": "go-projects",
+  "description": "Parham's rules for Go code and repositories: golang-standards/project-layout, the latest Go release and its features, types and generics instead of any, golangci-lint with nearly every linter on, urfave/cli v3 and koanf v2.",
+  "author": {
+    "name": "Parham Alvani",
+    "email": "parham.alvani@gmail.com"
+  },
+  "homepage": "https://github.com/1995parham/oficio",
+  "repository": "https://github.com/1995parham/oficio",
+  "license": "MIT",
+  "keywords": [
+    "go",
+    "golang",
+    "cli",
+    "urfave-cli",
+    "koanf",
+    "project-layout",
+    "config",
+    "scaffolding"
+  ]
+}
