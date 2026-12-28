@@ -35,15 +35,15 @@ Parham has two Android apps: [pasaporte-android](https://github.com/elpasaporte/
 
 ## CI is the build machine
 
-The Linux machine has no Android SDK and no JDK 17. Do not install them for one upgrade. Push the change to a branch, open a PR, and let CI build it. The workflow `ci.yaml` has four jobs: "Format and linting" (`ktlintCheck lintDebug`), "Tests", "Build APK", and "Release build survives R8" (`lintRelease assembleRelease` and `tools/verify-apk.sh`). Read the log of a red job with `gh run view <id> --log-failed`. One push often shows only the first error in each module, so expect two or three rounds.
+On a machine with no Android SDK or no JDK 17, do not install them for one upgrade. Push the change to a branch, open a PR, and let CI build it. The workflow `ci.yaml` has four jobs: "Format and linting" (`ktlintCheck lintDebug`), "Tests", "Build APK", and "Release build survives R8" (`lintRelease assembleRelease` and `tools/verify-apk.sh`). Read the log of a red job with `gh run view <id> --log-failed`. One push often shows only the first error in each module, so expect two or three rounds.
 
-Before you push, run ktlint locally to remove one round. The Gradle plugin `org.jlleitschuh.gradle.ktlint` 14.2.0 uses ktlint 1.5.0. A portable Temurin 21 JRE and the ktlint 1.5.0 binary are in `~/.cache/dep-sweep/tools/`:
+Before you push, run ktlint locally to remove one round. The Gradle plugin `org.jlleitschuh.gradle.ktlint` 14.2.0 uses ktlint 1.5.0. Download the `ktlint` binary from its GitHub release 1.5.0; it needs a Java runtime (a portable Temurin 21 JRE from Adoptium works):
 
 ```bash
-PATH=~/.cache/dep-sweep/tools/jre/bin:$PATH ~/.cache/dep-sweep/tools/ktlint 'app/src/**/*.kt' 'core/**/src/**/*.kt'
+ktlint 'app/src/**/*.kt' 'core/**/src/**/*.kt'
 ```
 
-Add `-F` to format. If the folder is gone, download the JRE from Adoptium and the `ktlint` binary from its GitHub release 1.5.0. The release workflow runs only on a `v*` tag, so a push to `main` does not publish anything.
+Add `-F` to format. The release workflow runs only on a `v*` tag, so a push to `main` does not publish anything.
 
 ## Upgrades
 
