@@ -1,18 +1,18 @@
 ---
 name: go-projects
-description: Parham's rules for Go code and Go repositories — golang-standards/project-layout (cmd/<bin>/main.go + internal/cmd + internal/infra + internal/domain), the latest Go release and its new features, real types and generics instead of any, golangci-lint with nearly every linter on, urfave/cli v3, koanf v2, log/slog, justfile and GitHub Actions. Use when scaffolding a Go CLI or service, adding a command or a config key, choosing a library, upgrading the Go version, fixing a golangci-lint failure, or writing Go that talks to NATS JetStream.
+description: Use when scaffolding a Go CLI or service, writing or reviewing Go code, adding a command or a config key, choosing a Go library, upgrading the Go version, fixing a golangci-lint failure, or writing Go that talks to NATS JetStream. Rules for golang-standards/project-layout, the latest Go release and its features, real types and generics instead of any, golangci-lint with nearly every linter on, urfave/cli v3, koanf v2, log/slog, justfile and GitHub Actions.
 ---
 
 # Go projects
 
-**This skill is the rule.** Its defaults are what Parham wants in new code, and they win over what an existing repository happens to do. Four of them he states himself:
+**This skill is the rule.** Its defaults are what its author, Parham Alvani, wants in new code, and they win over what an existing repository happens to do. Four of them come first:
 
 1. **The layout is [golang-standards/project-layout](https://github.com/golang-standards/project-layout).**
 2. **As much golangci-lint as we can**: `default: all`, a short global disable list, and every other exception suppressed on its line with a reason.
 3. **Types, not `any`**: a concrete type, a named interface or a type parameter. Use generics, generic methods (Go 1.27) included.
 4. **The latest Go release and its new features.** Bump within a release of upstream, and use what the release adds.
 
-**The layout fixes where code goes inside one repository, not which repository.** Before you start a new Go repository, a new binary under `cmd/`, or a service that could live beside an existing one, ask Parham: a new repository or an existing one, a monorepo or separate repositories. Give your recommendation with the question. This is the "Ask about the structure" rule of the global `~/.claude/CLAUDE.md`. A new repository is then cloned and declared as its rule "Clone a repository in its place and declare it" says.
+**The layout fixes where code goes inside one repository, not which repository.** Before you start a new Go repository, a new binary under `cmd/`, or a service that could live beside an existing one, ask the user: a new repository or an existing one, a monorepo or separate repositories. Give your recommendation with the question. A new repository goes where the user's own `~/.claude/CLAUDE.md` puts repositories, when it says so.
 
 **The reference projects show the layout and the wiring, not the library picks.** [1995parham/koochooloo](https://github.com/1995parham/koochooloo) is the reference for the directory layout, the fx wiring and the CI workflows, but it uses cobra, zap and GORM: in a new repository this skill's table wins. [1995parham/cheshmhayash](https://github.com/1995parham/cheshmhayash) is the reference for urfave/cli v3 with koanf v2, but not for its linter config. When you work *inside* one of them, follow what is there and offer the move to these defaults; do not rewrite it unasked.
 
@@ -25,6 +25,20 @@ description: Parham's rules for Go code and Go repositories — golang-standards
 | `tooling.md` | touching a `justfile`, `.golangci.yml`, a workflow or `go.mod` |
 | `service.md` | an HTTP service: echo, pgx, metrics, tracing, fx |
 | `nats.md` | code that talks to NATS JetStream |
+| `pitfalls.md` | chasing a failure with an unclear cause, or reviewing Go code: symptoms with their fixes, and the patterns to refuse |
+
+## Before you say it is done
+
+Run all four in the repository and read the output; a change is not finished while one of them fails:
+
+```bash
+go build ./...
+go test -race ./...
+golangci-lint run        # zero findings, with no linter disabled to get there
+go mod tidy && git diff --exit-code go.mod go.sum
+```
+
+Then check the change against the four rules at the top: is anything new typed `any`, was a linter silenced without a reason, did a file land outside the layout, and is a newer language or library feature the better fit?
 
 ## Defaults
 
@@ -139,69 +153,12 @@ If `internal/domain` ends up importing `github.com/nats-io/...`, you've mis-clas
 
 For tiny CLIs (one verb, no business logic) you can collapse this to just `internal/cmd` + `internal/infra` — see "When to break the defaults" below.
 
-## Pitfalls table
-
-| Symptom | Real cause | Fix |
-| --- | --- | --- |
-| `go mod tidy` keeps dropping a sub-module | Root module doesn't contain `/v2` package | `go get <full-path>@<exact-version>` |
-| `cmd.Int(...)` won't assign to `int64` field | v3 returns `int`, not `int64` | Cast: `int64(cmd.Int("x"))` |
-| Config defaults disappear after Unmarshal | Defaults set after `Unmarshal` | Feed defaults through `structs.Provider` *before* Unmarshal |
-| `--help` shows `default: 0s` for a duration | No `Value:` on the flag | Either set a `Value:` or document via config defaults |
-| gopls red squiggles on every import | New module not in any `go.work` | Add to workspace or ignore — `go build` is the truth |
-| `cli.Context` undefined | Following v2 examples in v3 code | Action signature is `(context.Context, *cli.Command)` |
-| Linter complains about wsl/varnamelen everywhere | Default golangci-lint config | Disable *that linter only* in `.golangci.yml` with a one-line "why" comment; suppress single sites with `//nolint:<linter> // <reason>` |
-| `revive` flags every exported type/function | Missing godoc comments | Add `// Name ...` godoc comments; do NOT disable revive |
-| `nolintlint` rejects your suppression | Bare `//nolint` or missing reason | Use `//nolint:<linter> // <why this code is the exception>` |
-| `go.mod` stuck on an old `go 1.X` | Never bumped after install | Set the latest stable release and let `toolchain` pin the patch; CI's `go-version-file: go.mod` follows |
-| golangci-lint dies with `Panic: exhaustruct_v5 ... makeslice: cap out of range` | A struct literal keys a promoted field (Go 1.27 syntax) and the linter is older than the fix | Upgrade golangci-lint (2.15.0 passes); a crashing analyzer ignores `//nolint`. See `modern-go.md` |
-| Every `//nolint:exhaustruct` stopped working after a linter bump | v2.13.0 renamed it to `exhaustruct_v5` and runs both | Disable the deprecated `exhaustruct` and rename the directives (`modern-go.md`) |
-| Exhaustive `&http.Server{...}` suddenly incomplete | Go 1.27 added `MaxHeaderValueCount` and `DisableClientPriority` | Add both; zero/false are the correct defaults |
-| Test sleeps a real second waiting for a TTL | `time.Sleep` against the wall clock | Wrap the body in `synctest.Test` and use `synctest.Sleep` (1.27) — synthetic clock, instant |
-| `synctest` expiry test flakes at the boundary | Fake-clock sleep lands *exactly* on the deadline; `IsExpired` uses a strict `Before` | Sleep past the deadline, not onto it |
-| `tools.go` blank imports drift from CI versions | Pre-1.24 tooling pattern | Migrate to `tool` directive in `go.mod` (`go tool add <path>`) and `go tool <name>` to run |
-| Binary at repo root instead of `./cmd/<binary>` | `main.go` left at top level | Move to `cmd/<binary>/main.go`; update justfile target |
-
-## Anti-patterns to refuse
-
-- **Manual `os.Args` parsing in subcommands.** v3's `cmd.Args()` is enough.
-- **`init()` for CLI wiring.** Build the command tree in a factory function (`Execute()`); easier to test.
-- **`os.Exit` deep inside a subcommand.** Return an error; the root prints + exits.
-- **`internal/domain` importing third-party clients.** That file belongs in `internal/infra/<name>` instead. Domain stays pure.
-- **`Makefile` instead of `justfile`.** Make's tab/space rules and POSIX-shell-isms keep hurting new contributors. `just` recipes read like recipes.
-- **`viper` in new code.** koanf does the same job with one-tenth the dependency tree. Choose viper only when extending an existing viper-based project.
-- **Wide-open `replace` directives.** Pin via `go.mod` `require` lines; only use `replace` for genuinely forked dependencies.
-- **Skipping the linter on CI.** golangci-lint runs on every push and PR; it's a *required* check, not advisory.
-- **Disabling a linter globally to make red squiggles go away.** Disable globally only with a one-line justification in `.golangci.yml`; otherwise suppress per-line with `//nolint:<linter> // <reason>` and a real reason.
-- **Bare `//nolint` or file-wide `//nolint:all`.** Every suppression names the linter *and* explains why. `nolintlint` enforces this — leave it on.
-- **Undocumented exported names.** Every exported type/function/constant/variable needs a godoc comment starting with its name. `revive`'s `exported` rule catches this; don't disable it.
-- **Staying behind the latest Go.** Track the latest stable release in `go.mod` and use its features. Two releases behind means no security fixes upstream.
-- **Reaching for third-party packages the stdlib now ships.** Default to `log/slog`, `slices`/`maps`/`cmp`, `errors.Join`, `sync.OnceValue`, `iter.Seq` — only pull in `zap`/`zerolog`/`lo`/`pkg/errors` when an existing repo already does.
-- **GORM for new Postgres code.** Use `pgx/v5` directly, or `database/sql` over pgx, optionally with `sqlc` for typed queries. GORM's reflection layer hides cost, auto-migrate is dangerous in prod, and the API papers over Postgres features you'll eventually need.
-- **`any` / `interface{}` to dodge writing types.** Prefer concrete types, named interfaces with method sets, or generics (`[T any]`, `[T comparable]`, `[T Number]`). A `map[string]any` config blob or an `any`-returning helper is almost always a generic in disguise. Reserve `any` for genuinely heterogeneous boundaries (JSON decode targets, `slog.Attr`, reflection-based plugin loaders).
-- **`switch v.(type)` chains over `any`.** If you're type-switching on more than two branches, lift the dispatch into a generic function or a closed interface (sealed via an unexported method). Type switches that grow over time are how callers end up panicking on a case that was never added.
-- **Hand-rolled DI past ~10 constructors.** Reach for `go.uber.org/fx` — its lifecycle hooks give you correct shutdown ordering and the graph is validated at startup, not at the first request.
-- **Bespoke tracing or metrics formats.** Default to OpenTelemetry (any backend) and Prometheus (scrape endpoint). Don't reinvent context propagation or write a custom `/health` JSON when stdlib + the common contrib instrumentations cover it.
-
 ## When to break the defaults
 
 - **Tiny one-binary tool with three flags.** Skip koanf entirely; bind flags directly to a config struct. Skip `internal/domain` — everything can live in `internal/<area>`. The overhead isn't worth it.
 - **Library, not binary.** Drop `cmd/`; export from the repo root. Don't make consumers traverse `internal/` paths.
 - **HTTP service.** Keep every default and read `service.md` for the stack.
 - **TUI.** Most of this still applies, but the CLI framework choice flips to `bubbletea` (or `tview`) and the root command lives inside the program loop.
-
-## Before you say it is done
-
-Run all four in the repository and read the output; a change is not finished while one of them fails:
-
-```bash
-go build ./...
-go test -race ./...
-golangci-lint run        # zero findings, with no linter disabled to get there
-go mod tidy && git diff --exit-code go.mod go.sum
-```
-
-Then check the change against the four rules at the top: is anything new typed `any`, was a linter silenced without a reason, did a file land outside the layout, and is a newer language or library feature the better fit?
-
 
 ## Reference
 

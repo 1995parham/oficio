@@ -31,7 +31,7 @@ For server/daemon projects, add the koochooloo `dev` recipe that drives `docker 
 
 ## .golangci.yml
 
-**Posture (Parham's rule: as much golangci-lint as we can):** `default: all`, disable as little as possible globally, and silence the few legitimate exceptions per-line with `//nolint:<linter> // <why>`. A line-level opt-out is reviewable; a global disable is invisible. If a linter fires often enough that you're tempted to disable it, fix the code first.
+**Posture (as much golangci-lint as we can):** `default: all`, disable as little as possible globally, and silence the few legitimate exceptions per-line with `//nolint:<linter> // <why>`. A line-level opt-out is reviewable; a global disable is invisible. If a linter fires often enough that you're tempted to disable it, fix the code first.
 
 ```yaml
 ---

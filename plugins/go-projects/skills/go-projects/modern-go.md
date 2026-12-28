@@ -4,13 +4,13 @@ Read this before writing new Go code, before bumping the Go version of a repo, a
 
 ## Use the latest release and what it brought
 
-Parham's rule: go with the latest stable Go and use its new features. The latest stable was **1.27** when this file was last checked (2026-11-19, released 2026-08); run `go version` and look at <https://go.dev/dl/> before you assume it still is. Pin `go 1.X` of the latest release in `go.mod` and let `toolchain` follow the patch releases. A newer release than this file knows is not a reason to hold back: read its release notes and use what it adds.
+The rule: go with the latest stable Go and use its new features. The latest stable was **1.27** when this file was last checked (2026-11-19, released 2026-08); run `go version` and look at <https://go.dev/dl/> before you assume it still is. Pin `go 1.X` of the latest release in `go.mod` and let `toolchain` follow the patch releases. A newer release than this file knows is not a reason to hold back: read its release notes and use what it adds.
 
 The standard library has absorbed most of what people used to pull in third-party packages for, so reach for it first.
 
 ## Types, not `any`; generics, not type switches
 
-Parham's rule: use a type instead of `any`, and use generics, the newest forms included.
+The rule: use a type instead of `any`, and use generics, the newest forms included.
 
 - **A parameter, field or return value has a real type.** A concrete type first, then a named interface with a method set, then a type parameter (`[T any]`, `[T comparable]`, `[T Number]`). `any` is for the edges that are heterogeneous by nature: a JSON decode target, a `slog.Attr` value, a reflection or plugin boundary.
 - **A function that takes `any` and switches on `.(type)` is a generic function in disguise.** `func Sum[T Number](xs []T) T` beats `func Sum(xs []any) any` on safety, speed (no boxing) and at the call site (no cast on the result).

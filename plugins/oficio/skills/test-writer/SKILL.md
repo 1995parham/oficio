@@ -1,6 +1,6 @@
 ---
 name: test-writer
-description: Write tests for a file or a function in the style the project already has, run them, and report what they show. Use when Parham runs /test-writer, or asks to write, add or extend tests for some code, to cover a bug with a test, or to raise the coverage of a package.
+description: Use when the user runs /test-writer, or asks to write, add or extend tests for some code, to cover a bug with a test, or to raise the coverage of a package. Writes the tests in the style the project already has, runs them, and reports what they show.
 argument-hint: "[file-or-function]"
 ---
 
@@ -10,11 +10,11 @@ Write tests for **$ARGUMENTS**.
 
 ## Rules that always apply
 
-1. **Do not change the code under test to make a test pass.** When a test shows a bug, keep the test, report the bug and let Parham decide. A change for testability (an interface, an injected clock) needs his go-ahead.
+1. **Do not change the code under test to make a test pass.** When a test shows a bug, keep the test, report the bug and let the user decide. A change for testability (an interface, an injected clock) needs the user's go-ahead.
 2. **Run the tests before you say they pass.** Give the command and its result. A test that you could not run is reported as not run.
 3. **A new test must be able to fail.** Break the behaviour for a moment (or reason from the diff of a bug fix) and see the test fail, at least for the central case. A test that passes against wrong code is worse than no test.
 4. **No new dependency and no new framework.** Use what the project uses.
-5. **No real secret, customer data or production host in a test or a fixture.** Tests do not call a live service unless the project already has that kind of test and Parham asked for it.
+5. **No real secret, customer data or production host in a test or a fixture.** Tests do not call a live service unless the project already has that kind of test and the user asked for it.
 
 ## Steps
 

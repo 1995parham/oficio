@@ -1,6 +1,6 @@
 ---
 name: explain
-description: Explain in depth how a part of the current codebase works — a file, a function, a flow or a design — with the files, the reason from the git history and the non-obvious behaviour. Use when Parham runs /explain, or asks for a walkthrough or a deep explanation of how something in the repository is built. Not for a quick question that one file read answers.
+description: Use when the user runs /explain, or asks for a walkthrough or a deep explanation of how something in the repository is built. Explains a file, a function, a flow or a design with its files, the reason from the git history and the behaviour that surprises. Not for a quick question that one file read answers.
 argument-hint: "[file-or-concept]"
 ---
 
@@ -19,7 +19,7 @@ For a wide subject that needs many files, give the search to an `Explore` agent 
 
 ## The answer
 
-Write for Parham, the conclusion first, under the `parham:writing` rules when that skill is installed. Use only the parts that apply:
+Write for the user, the conclusion first, under the user's own writing rules when a skill or a `CLAUDE.md` holds them. Use only the parts that apply:
 
 - **What it does**: one paragraph.
 - **How it works**: the steps of one real path, each with its `file:line`.
@@ -32,5 +32,5 @@ Rules:
 - Each claim about the code has a `file:line` that you read in this session. Mark what you did not verify.
 - When the code and a note (or a comment, or the `README`) disagree, say so; the code is what runs.
 - A diagram only when the flow has more than three parts; plain text arrows are enough.
-- Do not change code. When the explanation shows a bug, report it at the end and let Parham decide.
+- Do not change code. When the explanation shows a bug, report it at the end and let the user decide.
 - When the explanation gives knowledge that was written nowhere (a decision, a trap, a flow), offer to write it down where the project keeps such knowledge.

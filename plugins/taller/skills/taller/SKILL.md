@@ -1,6 +1,6 @@
 ---
 name: taller
-description: What building Daftar for macOS (SwiftUI, AppKit, TextKit 2, WKWebView) and for Linux (Rust, GTK 4, libadwaita, WebKitGTK 6) taught, for any new or existing desktop app — a pure core and thin front ends, specs shared across apps on different platforms, a text editor (styling by attributes, incremental restyle, an embedded Neovim), data safety when an app edits a person's files and runs git, performance budgets and how to measure a GUI honestly, testing views off screen, and packaging (Homebrew cask, AUR -bin, GitHub releases). Use when starting a macOS or Linux app, adding a window, an editor, a web view, a file watcher, git sync, a CLI or an MCP server beside a GUI, chasing lag or a crash in SwiftUI, AppKit, TextKit, GTK or WebKit, writing tests for a GUI, or cutting a release.
+description: Use when starting a macOS or Linux desktop app, adding a window, an editor, a web view, a file watcher, git sync, a CLI or an MCP server beside a GUI, chasing lag or a crash in SwiftUI, AppKit, TextKit, GTK or WebKit, writing tests for a GUI, or cutting a release. What building Daftar for macOS (Swift) and Linux (Rust, GTK 4) taught, on a pure core with thin front ends, shared specs, text editors, data safety, performance budgets, off-screen tests and packaging.
 ---
 
 # Taller

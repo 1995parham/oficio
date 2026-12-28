@@ -1,6 +1,6 @@
 ---
 name: git-worktree
-description: Keep concurrent, unrelated changes in one repository in separate git worktrees instead of stashing, stacking, or branch-hopping on a single checkout. Use when a second task arrives while the working tree is already dirty, when asked to work on several features/fixes/reviews at once, when a hotfix or PR review must not disturb work in progress, when a long build/test run must keep owning the checkout, or when parallel agents would otherwise edit the same files. Also says when not to: a repository that several sessions commit straight to main. Covers naming, what a worktree means for a Claude session, and listing, moving, repairing, pruning and cleaning up worktrees.
+description: Use when a second task arrives while the working tree is dirty, when asked to work on several features, fixes or reviews at once, when a hotfix or PR review must not disturb work in progress, when a long build or test run must keep owning the checkout, or when parallel agents would edit the same files. Keeps concurrent changes in separate git worktrees instead of stashing or branch-hopping, and says when not to (a repository that several sessions commit straight to main). Covers naming, Claude sessions, moving, repairing and cleaning up worktrees.
 ---
 
 # git worktree — one repo, many checkouts
@@ -37,7 +37,7 @@ Rule of thumb: **independent changes → separate worktrees; dependent changes �
 
 Some repositories have no branches in daily use, for example a dotfiles repository, a notes vault or a password store. Several Claude sessions and several machines commit to `main` in the same checkout, often at the same time. A worktree is the wrong tool there, because the work would land on a branch nobody merges. In such a repository:
 
-- **Stay in the checkout.** Do not create a worktree or a branch unless Parham asks for one.
+- **Stay in the checkout.** Do not create a worktree or a branch unless the user asks for one.
 - **Commit only your own paths**: `git add <the files you changed>`, never `git add -A` or `git commit -a`. A file you did not change belongs to another session; leave it modified and say that you did.
 - **Pull before you push**: `git pull --rebase --autostash`, then push. The remote often moves during a session.
 - **Do not stash** to get a clean tree: `refs/stash` is shared, and another session's work is in that tree too.
@@ -137,9 +137,9 @@ If this bootstrap is more than two commands, put it in a repo script (`just work
 
 ## Inside Claude Code
 
-- **Offer a worktree; do not move into one unasked.** When this skill applies, say that a worktree fits and which one, and create or enter it when Parham agrees or when he asked for it. Moving the session changes where every later command runs, so it is his call.
+- **Offer a worktree; do not move into one unasked.** When this skill applies, say that a worktree fits and which one, and create or enter it when the user agrees or asked for it. Moving the session changes where every later command runs, so it is the user's call.
 - **`EnterWorktree`** creates a worktree under `.claude/worktrees/<name>/` on a new branch `worktree-<name>` and moves the session into it. The base follows the `worktree.baseRef` setting: `fresh` (the default) branches from the remote's default branch, `head` from the current local HEAD. Pass `path` instead of `name` to step into a worktree that exists already, a hand-made sibling included.
-- **`ExitWorktree`** returns to the original directory: `action: "keep"` leaves the directory and branch (the work continues later), `action: "remove"` deletes both. `remove` refuses while uncommitted work or unmerged commits exist unless `discard_changes: true`: read what it lists and confirm with Parham before you force it.
+- **`ExitWorktree`** returns to the original directory: `action: "keep"` leaves the directory and branch (the work continues later), `action: "remove"` deletes both. `remove` refuses while uncommitted work or unmerged commits exist unless `discard_changes: true`: read what it lists and confirm with the user before you force it.
 - **Subagents**: pass `isolation: "worktree"` to the `Agent` tool (or to `agent()` in a workflow) when several agents will write files at the same time. Each gets a temporary worktree that is removed when the agent ends without changes. It costs setup time and disk per agent, so use it for parallel *writers*, never for read-only explorers.
 - **Claude Code never removes a worktree made with `git worktree add`.** Cleaning those up is yours ([Cleanup discipline](#cleanup-discipline)).
 
@@ -169,7 +169,7 @@ git worktree prune -v
 
 ## Before you remove anything
 
-Confirm with Parham before `git worktree remove --force` and before `ExitWorktree` with `discard_changes: true`: both destroy uncommitted work. `git worktree remove` without `--force` is safe, because it refuses a dirty tree.
+Confirm with the user before `git worktree remove --force` and before `ExitWorktree` with `discard_changes: true`: both destroy uncommitted work. `git worktree remove` without `--force` is safe, because it refuses a dirty tree.
 
 ## Pitfalls — quick reference
 

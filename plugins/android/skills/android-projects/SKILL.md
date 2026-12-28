@@ -1,11 +1,11 @@
 ---
 name: android-projects
-description: Parham's rules for his Android apps (elpasaporte/pasaporte-android, elcuaderno/daftar-android and any new one) — Jetpack Compose and Material 3 from the Compose BOM, AGP 9 with built-in Kotlin, build-logic convention plugins with the SDK levels in one place, JDK 17, Kotlin and Android lint warnings as errors, JVM-first tests with Robolectric, a justfile, and CI on GitHub Actions that builds what a machine without the Android SDK cannot. Use when you start an Android app, upgrade the Compose BOM, AGP, Kotlin or compileSdk, fix a CI failure in an Android repository (a deprecation, ktlint, lint, R8), or migrate a deprecated Compose API (text fields, ListItem, Slider).
+description: Use when you start an Android app, upgrade the Compose BOM, AGP, Kotlin or compileSdk, fix a CI failure in an Android repository (a deprecation, ktlint, lint, R8), or migrate a deprecated Compose API (text fields, ListItem, Slider). Rules from pasaporte-android and daftar-android, with Jetpack Compose and Material 3 from the BOM, AGP 9 with built-in Kotlin, build-logic convention plugins, JDK 17, warnings as errors, JVM-first tests with Robolectric, a justfile, and GitHub Actions as the build machine.
 ---
 
 # Android projects
 
-Parham has two Android apps: [pasaporte-android](https://github.com/elpasaporte/pasaporte-android) (a gopass client) and [daftar-android](https://github.com/elcuaderno/daftar-android) (Daftar, an Obsidian reader). pasaporte-android copied its build setup from daftar-android, so both have the same toolchain. A new app copies the same setup, and its repository is cloned and declared as the rule "Clone a repository in its place and declare it" of the global `~/.claude/CLAUDE.md` says. Each repository has a `CLAUDE.md` with what is special to that app; read it first. This skill holds what is true for all of them.
+The rules come from two Android apps: [pasaporte-android](https://github.com/elpasaporte/pasaporte-android) (a gopass client) and [daftar-android](https://github.com/elcuaderno/daftar-android) (Daftar, an Obsidian reader). pasaporte-android copied its build setup from daftar-android, so both have the same toolchain. A new app copies the same setup, and its repository goes where the user's own `~/.claude/CLAUDE.md` puts repositories. Each repository has a `CLAUDE.md` with what is special to that app; read it first. This skill holds what is true for all of them.
 
 ## Read these when the task needs them
 
@@ -50,7 +50,7 @@ Add `-F` to format. The release workflow runs only on a `v*` tag, so a push to `
 - Dependabot opens one PR for each library. The Compose BOM PR fails alone when the new Compose needs a code change. Do the upgrade in one branch: the BOM, compileSdk and the code migration together.
 - Before you write code against a new Compose API, read its current documentation and the release notes. When you need the exact signature, read the source JAR from Google Maven (`dl.google.com/android/maven2/androidx/...-sources.jar`).
 - **Kotlin 2.5 turns on the unused return value checker**, and `allWarningsAsErrors` makes each ignored result fatal, above all a bare `runCatching { }`. Kotlin's own answer, `val _ = …`, fails ktlint 1.5.0 (it reads it as a badly named backing property). daftar-android routes such calls through `ignoringFailure` in `core/data/.../Failures.kt` and compiles test code with `-Xreturn-value-checker=disable` on the `KotlinJvmCompile` tasks whose name contains `Test` (2026-12-08, #55). Kotlin 2.5 with Hilt 2.61 also needs `kotlin-metadata-jvm` forced to the Kotlin version in the root `build.gradle.kts`.
-- A CI pass proves the build, the unit tests, lint and R8. It does not prove how a text field, a gesture or the keyboard acts on the phone. For a change to the input, write a checklist for the device test in the PR body, and tell Parham that the test on the phone is still open.
+- A CI pass proves the build, the unit tests, lint and R8. It does not prove how a text field, a gesture or the keyboard acts on the phone. For a change to the input, write a checklist for the device test in the PR body, and tell the user that the test on the phone is still open.
 
 ## Secrets in the UI
 
