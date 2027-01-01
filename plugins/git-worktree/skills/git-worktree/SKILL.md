@@ -1,6 +1,6 @@
 ---
 name: git-worktree
-description: Use when a second task arrives while the working tree is dirty, when asked to work on several features, fixes or reviews at once, when a hotfix or PR review must not disturb work in progress, when a long build or test run must keep owning the checkout, when parallel agents would edit the same files, when a pull request made from a worktree has merged, or when asked to review, clean up or delete old worktrees. Keeps concurrent changes in separate git worktrees instead of stashing or branch-hopping, and says when not to (a repository that several sessions commit straight to main). Covers naming, Claude sessions, moving, repairing and cleaning up worktrees.
+description: Use when a second task arrives while the working tree is dirty, when asked to work on several features, fixes or reviews at once, when a hotfix or PR review must not disturb work in progress, when a long build or test run must keep owning the checkout, when parallel agents would edit the same files, when a pull request has merged and its worktree or local branch is left over, or when asked to review, clean up or delete old worktrees or merged branches. Keeps concurrent changes in separate git worktrees instead of stashing or branch-hopping, and says when not to (a repository that several sessions commit straight to main). Covers naming, Claude sessions, moving, repairing and cleaning up worktrees.
 ---
 
 # git worktree — one repo, many checkouts
@@ -161,7 +161,7 @@ Worktrees are cheap to create and easy to forget. Remove each one when its branc
 ### When to run a cleanup pass
 
 - **Before you create a worktree**, when the repository already has three or more besides the main checkout.
-- **After a pull request made from a worktree merges.**
+- **After a pull request merges.** If it was not made from a worktree, only step 5 applies.
 - **When the user asks**, or complains about disk space or stray directories.
 
 Run it at most once per session and repository unless the user asks, and finish the user's task first. A skill runs only when a session loads it, so it cannot keep a calendar. If the user wants a fixed rhythm, offer a scheduled task on their own machine: a cloud task does not see local worktrees.
@@ -189,16 +189,17 @@ Run it at most once per session and repository unless the user asks, and finish 
 
 3. **Check that nobody is working there.** Another session or a dev server can own a finished-looking worktree: `lsof -d cwd -Fn | grep -F "n<absolute path>"` prints the current directories of processes in it. Leave it if there are any.
 
-4. **Remove, without `--force`:**
+4. **Remove, without `--force`:** `git worktree remove <path>`. It never touches the branch.
+
+5. **Delete the merged local branches**, those that never had a worktree included:
 
    ```bash
-   git worktree remove <path>
-   git branch -d <branch>      # refuses after a squash merge
+   <this skill's directory>/scripts/branches.sh --delete ~/Documents/Git/acme/*/
    ```
 
-   `remove` never touches the branch. After a squash merge only `git branch -D` deletes it; ask first, or leave the branch.
+   No need to ask: it deletes a branch only when its pull request merged at exactly the branch's commit, so nothing is lost, and it prints each commit, so `git branch <name> <sha>` brings one back. It keeps every other branch: an open or closed pull request, commits after the merge, no pull request, or checked out in a worktree. Ask before you delete any of those. It does not touch branches on the remote. Without `--delete` it only lists.
 
-5. **Report** what you removed, what you kept and why, and what needs an answer.
+6. **Report** what you removed, what you kept and why, and what needs an answer.
 
 ## Before you remove anything
 
@@ -225,5 +226,5 @@ Confirm with the user before `git worktree remove --force` and before `ExitWorkt
 | A hook change appears in every worktree | `.git/hooks` is shared | Expected; use `core.hooksPath` per worktree config only if you truly need divergence |
 | Rebase/merge conflict state seems to vanish | In-progress operation state is per-worktree | Finish (or `--abort`) in the worktree that started it |
 | A `.env` or local database is gone after `git worktree remove` | Ignored files do not count as changes, so `remove` deletes them | Read the ignored files the [audit](#the-pass) lists before you remove |
-| `git branch -d` says a merged branch is not fully merged | It was squash-merged, so its commits are not in `main` | Check that the pull request merged at the branch's commit, then `git branch -D` with the user's agreement |
+| `git branch -d` says a merged branch is not fully merged | It was squash-merged, so its commits are not in `main` | Check that the pull request merged at the branch's commit, which `scripts/branches.sh` does, then `git branch -D` |
 | Disk fills up fast | `node_modules`/`target`/`.venv` duplicated per worktree | Share caches (`CARGO_TARGET_DIR`, pnpm store), and remove merged worktrees promptly |
