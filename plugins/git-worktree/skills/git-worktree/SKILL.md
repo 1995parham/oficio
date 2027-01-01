@@ -1,6 +1,6 @@
 ---
 name: git-worktree
-description: Use when a second task arrives while the working tree is dirty, when asked to work on several features, fixes or reviews at once, when a hotfix or PR review must not disturb work in progress, when a long build or test run must keep owning the checkout, or when parallel agents would edit the same files. Keeps concurrent changes in separate git worktrees instead of stashing or branch-hopping, and says when not to (a repository that several sessions commit straight to main). Covers naming, Claude sessions, moving, repairing and cleaning up worktrees.
+description: Use when a second task arrives while the working tree is dirty, when asked to work on several features, fixes or reviews at once, when a hotfix or PR review must not disturb work in progress, when a long build or test run must keep owning the checkout, when parallel agents would edit the same files, when a pull request made from a worktree has merged, or when asked to review, clean up or delete old worktrees. Keeps concurrent changes in separate git worktrees instead of stashing or branch-hopping, and says when not to (a repository that several sessions commit straight to main). Covers naming, Claude sessions, moving, repairing and cleaning up worktrees.
 ---
 
 # git worktree — one repo, many checkouts
@@ -156,20 +156,55 @@ When a session in a worktree needs a local-scope MCP server and does not have it
 
 ## Cleanup discipline
 
-Worktrees are cheap to create and easy to forget. Two rules:
+Worktrees are cheap to create and easy to forget. Remove each one when its branch merges, and run a cleanup pass now and then for the ones that were missed.
 
-1. **Remove the worktree when its branch merges** — `git worktree remove <path>` then `git branch -d <branch>`. `remove` never touches the branch.
-2. **Audit periodically.** `git worktree list` is the whole audit; anything you can't explain in a sentence is stale.
+### When to run a cleanup pass
 
-```bash
-# Show every worktree that no longer has a directory on disk
-git worktree list --porcelain | grep -B2 prunable
-git worktree prune -v
-```
+- **Before you create a worktree**, when the repository already has three or more besides the main checkout.
+- **After a pull request made from a worktree merges.**
+- **When the user asks**, or complains about disk space or stray directories.
+
+Run it at most once per session and repository unless the user asks, and finish the user's task first. A skill runs only when a session loads it, so it cannot keep a calendar. If the user wants a fixed rhythm, offer a scheduled task on their own machine: a cloud task does not see local worktrees.
+
+### The pass
+
+1. **Audit.** The script next to this file fetches, reads and deletes nothing. Give it one or more repositories:
+
+   ```bash
+   <this skill's directory>/scripts/audit.sh ~/Documents/Git/acme/*/
+   ```
+
+   A sibling worktree given as an argument reports its whole repository again, so pass main checkouts (the ones whose `.git` is a directory).
+
+   | Verdict | Meaning | Do |
+   |---|---|---|
+   | `FINISHED` | Its pull request merged at exactly this commit, and nothing else is in the directory | Remove it if the user asked for a cleanup; otherwise list it and offer |
+   | `CHECK` | Uncommitted or ignored files, commits after the merge, a closed pull request, or none | Look inside (step 2), then ask |
+   | `KEEP` | Open pull request, locked, or the current session is in it | Leave it |
+   | `GONE` | The directory no longer exists, only git's record of it | `git worktree prune -v`, unless the note says its commit is on no branch: then offer to save it with `git branch <name> <sha>` first |
+
+   Without `gh`, or on a host other than GitHub, nothing is `FINISHED`. `git branch --merged` does not fill the gap: after a squash merge the branch's own commits are never in `main`.
+
+2. **Look inside each `CHECK`.** Say what the leftover is, not only that it exists. Uncommitted edits are often a formatter's output (format the committed file and compare) or an early version of something that shipped later (compare with `origin/main`). Report "only formatting" or "already in main" only after that comparison.
+
+3. **Check that nobody is working there.** Another session or a dev server can own a finished-looking worktree: `lsof -d cwd -Fn | grep -F "n<absolute path>"` prints the current directories of processes in it. Leave it if there are any.
+
+4. **Remove, without `--force`:**
+
+   ```bash
+   git worktree remove <path>
+   git branch -d <branch>      # refuses after a squash merge
+   ```
+
+   `remove` never touches the branch. After a squash merge only `git branch -D` deletes it; ask first, or leave the branch.
+
+5. **Report** what you removed, what you kept and why, and what needs an answer.
 
 ## Before you remove anything
 
-Confirm with the user before `git worktree remove --force` and before `ExitWorktree` with `discard_changes: true`: both destroy uncommitted work. `git worktree remove` without `--force` is safe, because it refuses a dirty tree.
+Confirm with the user before `git worktree remove --force` and before `ExitWorktree` with `discard_changes: true`: both destroy uncommitted work.
+
+`git worktree remove` without `--force` refuses modified and untracked files, but **it deletes ignored files without a word**: a `.env` with local secrets, a local database, logs. The audit lists the ignored files that no install or build makes again. Copy out what matters before you remove the worktree.
 
 ## Pitfalls — quick reference
 
@@ -189,4 +224,6 @@ Confirm with the user before `git worktree remove --force` and before `ExitWorkt
 | Submodule directories are empty | `worktree add` doesn't init submodules | `git submodule update --init --recursive` inside the new worktree |
 | A hook change appears in every worktree | `.git/hooks` is shared | Expected; use `core.hooksPath` per worktree config only if you truly need divergence |
 | Rebase/merge conflict state seems to vanish | In-progress operation state is per-worktree | Finish (or `--abort`) in the worktree that started it |
+| A `.env` or local database is gone after `git worktree remove` | Ignored files do not count as changes, so `remove` deletes them | Read the ignored files the [audit](#the-pass) lists before you remove |
+| `git branch -d` says a merged branch is not fully merged | It was squash-merged, so its commits are not in `main` | Check that the pull request merged at the branch's commit, then `git branch -D` with the user's agreement |
 | Disk fills up fast | `node_modules`/`target`/`.venv` duplicated per worktree | Share caches (`CARGO_TARGET_DIR`, pnpm store), and remove merged worktrees promptly |
