@@ -1,0 +1,20 @@
+{
+  "name": "1password",
+  "description": "Work with 1Password through the op CLI: the right category for each secret, no secret in a command line, a transcript or a file, SSH keys as real SSH Key items, secret references, op run and op inject, the SSH agent, and a check after every write.",
+  "author": {
+    "name": "Parham Alvani",
+    "email": "parham.alvani@gmail.com"
+  },
+  "homepage": "https://github.com/1995parham/oficio",
+  "repository": "https://github.com/1995parham/oficio",
+  "license": "MIT",
+  "keywords": [
+    "1password",
+    "op",
+    "secrets",
+    "ssh",
+    "ssh-agent",
+    "credentials",
+    "dotenv"
+  ]
+}

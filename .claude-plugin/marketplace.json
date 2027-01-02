@@ -4,7 +4,7 @@
     "name": "Parham Alvani",
     "email": "parham.alvani@gmail.com"
   },
-  "description": "Parham Alvani's public Claude Code plugins: rules for Go, Blood, Android and desktop apps, git worktrees, the TypeScript 7 language server, and skills for changelogs, explanations and tests.",
+  "description": "Parham Alvani's public Claude Code plugins: rules for Go, Blood, Android and desktop apps, git worktrees, 1Password, the TypeScript 7 language server, and skills for changelogs, explanations and tests.",
   "plugins": [
     {
       "name": "go-projects",
@@ -64,6 +64,28 @@
         "isolation",
         "stash",
         "workflow"
+      ],
+      "license": "MIT",
+      "author": {
+        "name": "Parham Alvani",
+        "email": "parham.alvani@gmail.com"
+      },
+      "homepage": "https://github.com/1995parham/oficio",
+      "repository": "https://github.com/1995parham/oficio"
+    },
+    {
+      "name": "1password",
+      "source": "./plugins/1password",
+      "description": "Work with 1Password through the op CLI: the right category for each secret, no secret in a command line, a transcript or a file, SSH keys as real SSH Key items, secret references, op run and op inject, the SSH agent, and a check after every write.",
+      "category": "developer-tools",
+      "keywords": [
+        "1password",
+        "op",
+        "secrets",
+        "ssh",
+        "ssh-agent",
+        "credentials",
+        "dotenv"
       ],
       "license": "MIT",
       "author": {
