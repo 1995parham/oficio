@@ -1,36 +1,43 @@
 ---
 name: 1password
-description: Use when a secret must be stored in, read from, updated in or shared through 1Password, when an `op` command is written or fails, when an SSH key, an API token, a server login or a recovery file is saved, when a script, a `.env` or a config file needs a secret, or when the 1Password SSH agent offers the wrong key. Teaches the `op` CLI - the right category for each thing, secrets that never reach a command line, a transcript or a file, importing an existing SSH key (which `op` silently fails to do), secret references, `op run` and `op inject`, and a check of every write.
+description: Use when a secret must be stored in, read from, updated in or shared through 1Password, when an `op` command is written or fails, when an SSH key, an API token, a server login or a recovery file is saved, when a script, a `.env` or a config file needs a secret, or when the 1Password SSH agent offers the wrong key. Also use to review, audit, clean up or organise 1Password items, and to find duplicates, weak or reused passwords. Teaches the `op` CLI - the right category for each thing, secrets that never reach a command line, a transcript or a file, importing an existing SSH key (which `op` silently fails to do), secret references, `op run` and `op inject`, a read-only audit script, and a check of every write.
 ---
 
 # 1Password
 
 Tested with `op` 2.44.0 on macOS in January 2027. Run `op <command> --help` when a flag here does not work: the CLI changes often.
 
+Read the page that fits, before you start:
+
+- `${CLAUDE_SKILL_DIR}/review.md`: to review, clean up or reorganise items, or to change more than two or three of them. It starts with `${CLAUDE_SKILL_DIR}/scripts/audit.py`, which reads the items and prints findings without any secret.
+- `${CLAUDE_SKILL_DIR}/ssh.md`: to save, make or read an SSH key, or when the SSH agent offers the wrong one. `op` cannot import an existing key: it exits 0 and drops it.
+- `${CLAUDE_SKILL_DIR}/references.md`: to give a secret to a program, a script, a `.env` or a config file.
+
 ## Rules
 
 1. **A secret is never in an argument.** `op item edit X password=...` puts it in the process list and the shell history. Pipe JSON into `op` instead ([Write](#write-a-secret)).
-2. **A secret is never in your output.** Everything you print is in the transcript. Compare secrets by hash or by fingerprint, and print labels and lengths, not values.
-3. **`--format json` shows every secret, also without `--reveal`.** Only the human-readable output hides them. This is true for `op item get`, and for what `op item create` and `op item edit` print. Filter with `jq` or send the output to `/dev/null`:
+2. **A secret is never in your output, and never in the chat.** Everything you print is in the transcript. Do not ask the user to paste a secret. Compare two secrets inside the command and print only `equal` or `different`: a printed hash of a short password can be guessed. The fingerprint of an SSH key is public and may be shown.
+3. **`--format json` shows every secret, also without `--reveal`.** Only the human-readable output hides them. This is true for `op item get`, and for what `op item create` and `op item edit` print. Filter with `jq` or send the output to `/dev/null`. Notes and text fields can hold a secret too, so print labels, not values:
 
    ```bash
    op item get "$id" --vault Work --format json |
-     jq '[.fields[] | {label, type, section: .section.label, filled: ((.value // "") != "")}]'
+     jq '[.fields[]? | {id, label, type, section: .section.label, filled: ((.value // "") != "")}]'
    ```
 
-4. **Look before you write.** List the vault first: the item may exist already, and `op` happily makes a second one with the same title.
+4. **Look before you write.** List the vault first: the item may exist already, and `op` happily makes a second one with the same title. `op item list --format json` can hold a secret: `additional_information` is the username of a login, but the first line of a secure note, which may be a recovery code. So pick what you print: `jq -r '.[] | [.id, .title, .category] | @tsv'`.
 5. **Read back what you wrote.** `op` can exit 0 and drop a field. A write is done when the value came back equal.
-6. **Use the item ID** in a script, and after the first lookup. Titles repeat, change, and may hold characters that a secret reference does not accept.
-7. **Ask the user before you delete an item you did not create.** `op item delete --archive` keeps it in the archive.
+6. **Use the item ID** in a script, and after the first lookup. Titles repeat, change, and may hold characters that a secret reference does not accept. An ID changes only when the item moves to another vault.
+7. **Never send full JSON to a Login that may have a passkey.** The JSON does not show that a passkey exists, and the edit removes it without a word. Only the user can see it, in the app. To repair it, the user restores an earlier version of the item there.
+8. **Ask the user before you archive or change an item you did not create.** Archive with `op item delete --archive`. Without the flag the item is deleted, and can be restored for 30 days only.
 
 ## Choose the category
 
-Use the real category: it decides the icon, the fields, autofill, and if the SSH agent can use the item.
+Use the real category: it decides the icon, the fields, autofill, and if the SSH agent can use the item. It cannot be changed later.
 
 | You have | Category | Note |
 | --- | --- | --- |
 | A website or app login | `Login` | with `--url`, so autofill works |
-| An SSH private key | `SSH Key` | never a secure note. See [SSH keys](#ssh-keys) |
+| An SSH private key | `SSH Key` | never a secure note. See `ssh.md` |
 | A token or an API key | `API Credential` | put the expiry date and the scopes in it |
 | A host and its password | `Server` | address, login, host key fingerprints |
 | A database login | `Database` | |
@@ -55,82 +62,71 @@ A server or CI has no app: use a service account (`OP_SERVICE_ACCOUNT_TOKEN`) th
 op read "op://Work/$id/password"                          # by item ID
 op read "op://Work/db/Admin/port"                         # with a section
 op read "op://Work/site/one-time password?attribute=otp"  # the current code
-op read --out-file ./cert.pem "op://Work/$id/cert.pem"    # an attachment, mode 0600
-```
-
-Pipe the value straight to the program that needs it:
-
-```bash
 op read "op://Work/$id/password" | ssh host 'sudo -k -S -p "" whoami'
 ```
 
-`op read` adds a newline; `-n` leaves it out, which matters for a hash or a token. A reference takes letters, digits, `-`, `_`, `.` and spaces. For a name with another character, use the ID of the item or the field. `references.md` has `op run`, `op inject` and `.env` files.
+These print the secret, so run one only with a pipe or a variable behind it, as in the last line. `op read` adds a newline; `-n` leaves it out, which matters for a hash or a token. A reference takes letters, digits, `-`, `_`, `.` and spaces. For a name with another character, use the ID of the item or the field.
+
+`op read --out-file "$dir/cert.pem" "op://Work/$id/cert.pem"` saves an attachment with mode 0600. Make the folder with `dir=$(mktemp -d)` and remove it after use: a secret in the current folder is easily committed.
 
 ## Write a secret
 
-Build the JSON in the program that holds the secret, and pipe it in:
+Build the JSON in the program that holds the secret, stop when it is empty, and pipe it in. Without the check, a source that fails (no connection, no such file) saves an empty secret and everything exits 0:
 
 ```bash
-ssh host 'cat /etc/app/token' |
-  jq -Rs '{title: "app token", category: "API_CREDENTIAL",
-           fields: [{id: "credential", type: "CONCEALED", label: "credential", value: rtrimstr("\n")}]}' |
-  op item create --vault Work --format json - | jq -r .id
+set -o pipefail
+item=$(ssh host 'cat /etc/app/token' | jq -Rse 'rtrimstr("\n") |
+    if length == 0 then error("empty secret") else
+    {title: "app - deploy token", category: "API_CREDENTIAL",
+     fields: [{id: "credential", type: "CONCEALED", label: "credential", value: .}]} end') &&
+  id=$(printf '%s' "$item" | op item create --vault Work --tags app --format json - \
+    'expires[date]=2027-06-30' 'notesPlain=Used by app on host. Issued at example.com, scope: read.' | jq -r .id)
+unset item
 ```
 
-To change one secret, send the whole item back with one value replaced. `$NEW` comes from the environment of `jq`, not from an argument:
+**A token that is only on a web page** does not go through the chat. The user copies it, and you take it from the clipboard: `pbpaste | jq -Rse '...'` in place of `ssh`. Clear the clipboard after it (`pbcopy </dev/null`). Or the user puts it into the item in the app.
+
+Then compare it with the source, without printing it:
 
 ```bash
-op item get "$id" --vault Work --format json |
-  NEW="$(generate-it)" jq '(.fields[] | select(.id == "password")).value = env.NEW' |
-  op item edit "$id" --vault Work >/dev/null
+a=$(ssh host 'cat /etc/app/token'); b=$(op read "op://Work/$id/credential")
+if [ -n "$a" ] && [ "$a" = "$b" ]; then echo equal; else echo different; fi; unset a b
 ```
 
-Do not edit an item with a passkey this way: the JSON does not carry the passkey, and the edit removes it.
+**To change one secret**, send the whole item back with one value replaced (not for a Login, see rule 7). The new value reaches `jq` through its environment. The ID of the field is `password` in many categories, `credential` in an API Credential and random in a custom field, so stop when it does not match exactly one field:
 
-Assignments are fine for what is not secret, and they leave the other fields alone:
+```bash
+NEW=$(generate-it) && [ -n "$NEW" ] &&
+  item=$(op item get "$id" --vault Work --format json | NEW="$NEW" jq -e --arg f credential '
+    if ([.fields[]? | select(.id == $f)] | length) != 1 then error("no such field") else
+    (.fields[] | select(.id == $f)).value = env.NEW end') &&
+  printf '%s' "$item" | op item edit "$id" --vault Work >/dev/null
+unset NEW item
+```
+
+**Assignments are for what is not secret**, and they leave the other fields alone:
 
 ```bash
 op item edit "$id" --vault Work --tags server,work \
-  'Server.IPv4[text]=192.0.2.10' 'keys\.age[file]=./keys.age' >/dev/null
+  'Server.IPv4[text]=192.0.2.10' 'keys\.age[file]=./keys.age' </dev/null >/dev/null
 ```
 
-- The form is `section.field[type]=value`. Escape `.`, `=` and `\` in a name with a backslash, never in the value.
+- The form is `section.field[type]=value`, always in quotes. Escape `.`, `=` and `\` in a name with a backslash, never in the value.
 - **A new field without a type becomes a password field.** Write `[text]` for the rest.
-- `--tags` replaces all tags. `'field[delete]='` removes a custom field.
-- `op` reads JSON from a piped stdin, so `[file]=/dev/stdin` fails. To save a file without writing it to the disk, use `op document create - --title T --file-name F`.
+- `--tags` replaces all tags, so send the old ones too. `'field[delete]'` removes a custom field, and `'username='` empties a built-in one.
+- **`op` reads a piped stdin as JSON.** `invalid JSON provided` means that something else was on stdin, and in a `while read` loop `op` eats the rest of the list. `</dev/null` prevents both. `[file]=/dev/stdin` fails for the same reason: to save a file without writing it to the disk, use `op document create - --title T --file-name F`.
+- A `409` conflict writes nothing: the item changed at the same time in the app. Ask the user to close it there, read it again, and try once more.
+- After a timeout, list the vault before you repeat a create, or there are two.
 
 Fill in the item so that the next reader needs nothing else: what it opens, where it is used, who issued it, and when it ends.
 
-## SSH keys
+## Share
 
-**To make a new key**, let 1Password make it: `op item create --category ssh --title "..." --vault Work >/dev/null`. It is Ed25519, and the private key is never in a file.
-
-**`op` cannot import an existing key.** `op item create` with an `SSH_KEY` template exits 0, prints an ID, and saves an item without the key. Every form fails in the same way: OpenSSH, PKCS#8, and the full JSON of a working item. So the user imports it in the desktop app, which takes a minute:
-
-1. **New Item > SSH Key > Add Private Key**, then paste the key or choose **Import a Key File**. An encrypted key asks for its passphrase once.
-2. Give it a title, tags and notes, and save it in the right vault. Give the user these texts, because `op` refuses every later edit of an SSH Key item, also of the title (`SSH Key item editing in the CLI is not yet supported`).
-
-Then check it. Compare `op read "op://Work/$id/fingerprint"` with `ssh-keygen -lf` on the public key where it is used.
-
-The SDKs can import a key by their documentation (not tested here). They need a service account, or **Settings > Developer > Integrate with other apps** in the app. That setting lets any local program ask for access to the whole account, so for a single key the app is the better way, and only the user turns the setting on.
-
-1Password takes Ed25519 and RSA (2048, 3072, 4096 bits). It does not take ECDSA, DSA or hardware-backed keys (`sk-*`): those cannot leave their device, so save only the public key, as a note.
-
-**To read one**: `op read "op://Work/$id/private key?ssh-format=openssh"`, and `public key` or `fingerprint` for the rest. Without `ssh-format` the private key comes as PKCS#8.
-
-**The SSH agent** offers the keys of the default vault (Personal, Private or Employee) until `~/.config/1Password/ssh/agent.toml` exists; then it offers only what the file names, in that order:
-
-```toml
-[[ssh-keys]]
-vault = "Work"
-item = "host SSH key"
-```
-
-Most servers stop after six keys (`Too many authentication failures`). Name the keys in this file, and in `~/.ssh/config` point `IdentityFile` at the saved public key with `IdentitiesOnly yes`. An error in the file stops the agent.
+`op item share "$id" --vault Work --emails ana@example.com --expires-in 1d --view-once` prints a link to a copy of the item. Ask the user first. Without these flags the link lasts 7 days and anyone who has it can open it, so treat the link as a secret. Attachments and documents cannot be shared this way.
 
 ## Before you say it is done
 
-- The value came back equal, by hash or fingerprint.
+- The value came back equal.
 - No copy is left in a temporary file, in the shell history or in the transcript. A secret that was shown is leaked: tell the user, and rotate it.
 - The item has the right category, vault and tags, and there is one of it.
 - The old place of the secret is named to the user. A copy in 1Password does not make the file on a server safer.

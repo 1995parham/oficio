@@ -76,7 +76,7 @@
     {
       "name": "1password",
       "source": "./plugins/1password",
-      "description": "Work with 1Password through the op CLI: the right category for each secret, no secret in a command line, a transcript or a file, SSH keys as real SSH Key items, secret references, op run and op inject, the SSH agent, and a check after every write.",
+      "description": "Work with 1Password through the op CLI: the right category for each secret, no secret in a command line, a transcript or a file, SSH keys as real SSH Key items, secret references, op run and op inject, the SSH agent, a check after every write, and a review of existing items (duplicates, weak or reused passwords, secrets in notes) with a read-only audit script.",
       "category": "developer-tools",
       "keywords": [
         "1password",
