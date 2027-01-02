@@ -1,0 +1,20 @@
+{
+  "name": "blood-projects",
+  "description": "Parham's rules for Blood repositories: a cmd / internal/domain / internal/infra workspace, a domain without capabilities that the compiler keeps free of I/O, services and layers as the wiring, tests without sockets, and a justfile and CI.",
+  "author": {
+    "name": "Parham Alvani",
+    "email": "parham.alvani@gmail.com"
+  },
+  "homepage": "https://github.com/1995parham/oficio",
+  "repository": "https://github.com/1995parham/oficio",
+  "license": "MIT",
+  "keywords": [
+    "blood",
+    "blood-lang",
+    "bloodlang",
+    "project-layout",
+    "capabilities",
+    "workspace",
+    "scaffolding"
+  ]
+}

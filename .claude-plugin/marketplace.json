@@ -4,7 +4,7 @@
     "name": "Parham Alvani",
     "email": "parham.alvani@gmail.com"
   },
-  "description": "Parham Alvani's public Claude Code plugins: rules for Go, Android and desktop apps, git worktrees, the TypeScript 7 language server, and skills for changelogs, explanations and tests.",
+  "description": "Parham Alvani's public Claude Code plugins: rules for Go, Blood, Android and desktop apps, git worktrees, the TypeScript 7 language server, and skills for changelogs, explanations and tests.",
   "plugins": [
     {
       "name": "go-projects",
@@ -19,6 +19,28 @@
         "koanf",
         "project-layout",
         "config",
+        "scaffolding"
+      ],
+      "license": "MIT",
+      "author": {
+        "name": "Parham Alvani",
+        "email": "parham.alvani@gmail.com"
+      },
+      "homepage": "https://github.com/1995parham/oficio",
+      "repository": "https://github.com/1995parham/oficio"
+    },
+    {
+      "name": "blood-projects",
+      "source": "./plugins/blood-projects",
+      "description": "Parham's rules for Blood repositories: a cmd / internal/domain / internal/infra workspace, a domain without capabilities that the compiler keeps free of I/O, services and layers as the wiring, tests without sockets, and a justfile and CI.",
+      "category": "developer-tools",
+      "keywords": [
+        "blood",
+        "blood-lang",
+        "bloodlang",
+        "project-layout",
+        "capabilities",
+        "workspace",
         "scaffolding"
       ],
       "license": "MIT",
